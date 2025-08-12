@@ -1,5 +1,6 @@
+import React from "react";
 import { useNavigate } from "react-router-dom";
-
+import { useEffect } from "react";
 function Login() {
   const navigate = useNavigate();
 
@@ -8,11 +9,7 @@ function Login() {
     window.location.href = "http://localhost:5000/auth/github";
   };
 
-  // This effect will run after returning from GitHub if your backend
-  // redirects back to the frontend with a success flag in the URL
-  // Example: http://localhost:5173/login?success=true
-  // You can also store auth state in localStorage/sessionStorage here
-  React.useEffect(() => {
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("success") === "true") {
       navigate("/repos");
