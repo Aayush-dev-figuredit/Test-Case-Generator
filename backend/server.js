@@ -5,6 +5,8 @@ const GitHubStrategy = require("passport-github2").Strategy;
 const cors = require("cors");
 const testCaseRoute= require("./routes/testCaseRoute")
 require("dotenv").config();
+console.log("GEMINI_API_KEY length:", (process.env.GEMINI_API_KEY || "").trim().length);
+
 
 console.log("GitHub Client ID:", process.env.GITHUB_CLIENT_ID);
 console.log("GitHub Client Secret:", process.env.GITHUB_CLIENT_SECRET ? "Loaded" : "Missing");
@@ -14,6 +16,7 @@ console.log("GitHub Client Secret:", process.env.GITHUB_CLIENT_SECRET ? "Loaded"
 const userRoutes = require('./routes/userRoutes');
 
 const app = express();
+app.use(express.json());
 app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 
 // Session setup
