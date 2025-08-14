@@ -1,31 +1,31 @@
-const { GoogleGenerativeAI }=require( "@google/generative-ai");
-require('dotenv').config();
+// services/geminiService.js
+require("dotenv").config();
+const { GoogleGenerativeAI } = require("@google/generative-ai");
 
-
-const API_KEY = (process.env.GEMINI_API_KEY || "").trim();
+// --- Key / model setup ---
+const API_KEY = process.env.GEMINI_API_KEY; // strip accidental quotes
 if (!API_KEY || !API_KEY.startsWith("AIza")) {
-  // Prevents confusing 400s from Google later
   throw new Error("Invalid GEMINI_API_KEY. Check your .env and restart the server.");
 }
+
+const MODEL_ID = process.env.GEMINI_MODEL || "gemini-2.0-flash"; // or "gemini-2.5-pro"
 const genAI = new GoogleGenerativeAI(API_KEY);
+const model = genAI.getGenerativeModel({ model: MODEL_ID });
 
-// Return an array of short summaries
-async function askGemini(prompt) {
-  // Prefer using getGenerativeModel()
-  const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+// --- Helpers ---
+/** Generate raw text (use for code generation step) */
+async function askGeminiText(prompt) {
+  const res = await model.generateContent(prompt);
+  return res?.response?.text?.() ?? "";
+}
 
-  // Either pass a plain string prompt or structured "contents"
-  const result = await model.generateContent(prompt);
-
-  // Suggested: turn model output into text lines
-  const text = result?.response?.text?.() ?? "";
-  // split into non-empty lines as your "summaries"
-  const summaries = text
+/** Generate array of short lines (use for summary step) */
+async function askGeminiSummaries(prompt) {
+  const text = await askGeminiText(prompt);
+  return text
     .split(/\r?\n/)
     .map(s => s.trim())
     .filter(Boolean);
-
-  return summaries;
 }
 
-module.exports = askGemini;
+module.exports = { askGeminiText, askGeminiSummaries };
