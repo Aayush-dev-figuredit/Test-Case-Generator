@@ -10,15 +10,18 @@ router.get('/', (req, res) => {
 
 router.get("/github/files", async (req, res) => {
   const { owner, repo } = req.query;
-  if(!req.user || !req.user.accessToken){
-    return res.status(401).json({error:"Not Authenticated"})
+  const accessToken = req.session?.accessToken;
+
+  if (!accessToken) {
+    return res.status(401).json({ error: "Not Authenticated" });
   }
+
   try {
     const ghRes = await fetch(
       `https://api.github.com/repos/${owner}/${repo}/git/trees/main?recursive=1`,
       {
         headers: {
-          Authorization: `token ${req.user.accessToken}`,
+          Authorization: `token ${accessToken}`,
           Accept: "application/vnd.github.v3+json",
         },
       }
@@ -36,6 +39,9 @@ router.get("/github/files", async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+// Fetch file content
+
 
 
 

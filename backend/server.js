@@ -3,6 +3,7 @@ const session = require("express-session");
 const passport = require("passport");
 const GitHubStrategy = require("passport-github2").Strategy;
 const cors = require("cors");
+const testCaseRoute= require("./routes/testCaseRoute")
 require("dotenv").config();
 
 console.log("GitHub Client ID:", process.env.GITHUB_CLIENT_ID);
@@ -21,6 +22,11 @@ app.use(
     secret: process.env.SESSION_SECRET, // change in production
     resave: false,
     saveUninitialized: false,
+    cookie:{
+      secure:false,
+      httpOnly:true,
+      sameSite:"lax"
+    }
   })
 );
 
@@ -52,6 +58,7 @@ app.get(
   "/auth/github/callback",
   passport.authenticate("github", { failureRedirect: "/" }),
   (req, res) => {
+    req.session.accessToken = req.user.accessToken; 
     // Return user data and token instead of redirecting
     res.redirect("http://localhost:5173/repos")
   }
@@ -88,6 +95,7 @@ app.get("/auth/github/repos", async (req, res) => {
 });
 // app.use("/api/repos", repoRoutes);
 app.use('/', userRoutes);
+app.use("/", testCaseRoute)
 
 
 app.listen(5000, () => console.log("✅ Server running on port 5000"));

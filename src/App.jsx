@@ -11,8 +11,9 @@ function App() {
 <Routes>
   <Route path="/repos" element={<Repos/>}/>
   <Route path="/repos/:owner/:repo" element={<RepoFiles />} />
+  <Route path="/login" element={<Login />} />
+
 </Routes>
- <Login/>
  </BrowserRouter> 
     </>
   )
